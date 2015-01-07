@@ -4,7 +4,7 @@
 
 You can use online yang editor for model generation.
 
-image::images/yang-editor.png[]
+image::https://raw.githubusercontent.com/freenetconf/media/master/img/yang-editor.png[]
 
 Place the generated file in `examples/yang` in 'freenetconfd' installation directory.
 
