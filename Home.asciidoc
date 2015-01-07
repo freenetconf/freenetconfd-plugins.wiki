@@ -10,8 +10,7 @@ Place the generated file in `examples/yang` in 'freenetconfd' installation direc
 
 == Adding plugin source code
 
-Create `your_example.c` file in  examples directory. +
-This file will contain plugin code.
+Create `your_example.c` file in  examples directory. This file will contain plugin code.
 
 //
 
@@ -32,8 +31,7 @@ __unused struct module *init()
 }
 ----
 
-`create_store()` manages creation of the datastore.
-This function is called at server start. 
+`create_store()` manages creation of the datastore. This function is called at server start. 
 
 [source,c]
 ----
@@ -56,8 +54,7 @@ static int create_store()
 
 ----
 
-`create_child()` creates child than adds properties and callbacks. +
-Name is used for determining the type of child.
+`create_child()` creates child than adds properties and callbacks. Name is used for determining the type of child.
 
 [source,c]
 ----
@@ -85,9 +82,7 @@ static datastore_t *create_node(datastore_t *self, char *name, char *value, char
 
 === `set` callback 
 
-`data` is the value the node needs to be set to. +
-In vehicle example this is done by saving data to a file. +
-You may want to do it differently depending on what you are trying to do.
+`data` is the value the node needs to be set to. In vehicle example this is done by saving data to a file. You may want to do it differently depending on what you are trying to do.
 
 [source,c]	
 ----
@@ -112,13 +107,11 @@ This function gets called when deleting node from datastore.
 static int del_node_color(struct datastore *self, void *data)
 ----
 
-
 == How to use plugin
 
 Adding to build path::
 
-Add this two lines to CMakeList.txt and replace
-your_example with name of your plugin.
+Add this two lines to CMakeList.txt and replace your_example with name of your plugin.
 
 ----
 ADD_LIBRARY(example_your_example MODULE your_example.c)
@@ -143,7 +136,7 @@ INSTALL(
 
 ----
 
-Building entire project to get plugins working
+Building entire project to get plugins working. More information about this can be found in https://github.com/freenetconf/freenetconfd-plugins/blob/master/README.md[README.md] file.
 
 [source,bash]
 ----
@@ -151,5 +144,4 @@ cd freenetconfd-plugins/build
 cmake ..
 make
 make install
-
------
+----
