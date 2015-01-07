@@ -1,0 +1,155 @@
+= How to make freenetconfd yang plugin
+
+== Adding yang model
+
+You can use online yang editor for model generation.
+
+image::images/yang-editor.png[]
+
+Place the generated file in `examples/yang` in 'freenetconfd' installation directory.
+
+== Adding plugin source code
+
+Create `your_example.c` file in  examples directory. +
+This file will contain plugin code.
+
+//
+
+`init()` is called at the begining to setup plugin.
+
+[source,c]
+----
+__unused struct module *init()
+{
+	create_store(); // creating datastore
+	
+	// setting module metadata
+        m.rpc_count = 0;
+        m.ns = ns;
+	m.datastore = &root;
+        
+	return &m;
+}
+----
+
+`create_store()` manages creation of the datastore.
+This function is called at server start. 
+
+[source,c]
+----
+static int create_store()
+{
+        // vehicle
+        datastore_t *vehicle = ds_add_child_create(&root, "vehicle", NULL, ns, NULL, 0);
+        
+	// setting callback for child creation
+	vehicle->create_child = create_node;
+
+        vehicle->create_child(vehicle, "name", "Mazda", NULL, NULL, 0);
+        vehicle->create_child(vehicle, "rims", "O.Z.", NULL, NULL, 0);
+        vehicle->create_child(vehicle, "color", "Red", NULL, NULL, 0);
+        vehicle->create_child(vehicle, "abs", "true", NULL, NULL, 0);
+        vehicle->create_child(vehicle, "ac", "Wind", NULL, NULL, 0);
+
+        return 0;
+}
+
+----
+
+`create_child()` creates child than adds properties and callbacks. +
+Name is used for determining the type of child.
+
+[source,c]
+----
+static datastore_t *create_node(datastore_t *self, char *name, char *value, char *ns, char *target_name, int target_position)
+{       
+        datastore_t *child = ds_add_child_create(self, name, value, ns, target_name, target_position);
+ 
+	// name determines node type       
+        if (!strcmp(name, "color"))
+        {       
+		// those are user defined functions for handling events
+                child->set = set_node_color;
+		child->get = get_node_color;
+                child->del = del_node_color;
+        }
+	else if
+	{
+		//...
+	}	
+	// ...
+
+	return child;
+}
+----
+
+=== `set` callback 
+
+`data` is the value the node needs to be set to. +
+In vehicle example this is done by saving data to a file. +
+You may want to do it differently depending on what you are trying to do.
+
+[source,c]	
+----
+static int set_node_color(char *data)
+----
+
+=== `get` callback
+
+This function gets called when getting data from the node.
+
+[source,c]
+----
+static char *get_node_color(datastore_t *datastore)
+----
+
+=== `del` callback
+
+This function gets called when deleting node from datastore.
+
+[source,c]
+----
+static int del_node_color(struct datastore *self, void *data)
+----
+
+
+== How to use plugin
+
+Adding to build path::
+
+Add this two lines to CMakeList.txt and replace
+your_example with name of your plugin.
+
+----
+ADD_LIBRARY(example_your_example MODULE your_example.c)
+SET_TARGET_PROPERTIES(example_your_example PROPERTIES OUTPUT_NAME your_example PREFIX "")
+----
+
+Add your_example to install targets and files in the way done below.
+----
+INSTALL(
+	TARGETS
+		example_your_example
+		LIBRARY DESTINATION lib/
+)
+----
+
+----
+INSTALL(
+	FILES
+		yang/your_example.yang
+		DESTINATION etc/yang/
+)
+
+----
+
+Building entire project to get plugins working
+
+[source,bash]
+----
+cd freenetconfd-plugins/build
+cmake ..
+make
+make install
+
+-----
